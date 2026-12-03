@@ -1,4 +1,5 @@
 import { VERSION } from './engine.js';
+import { addGame, emptyStats, fromOldBest } from './stats.js';
 
 const KEY = 'hotel-english-manager';
 function read(name, fallback) {
@@ -26,6 +27,19 @@ export const saveGame = (g) => write('game', g);
 export const loadPrefs = () => ({ thai: true, sound: true, relaxed: false, player: '', hotel: 'Lantern Bay Hotel', ...read('prefs', {}) });
 export const savePrefs = (p) => write('prefs', p);
 export const loadBest = () => ({ story: null, short: null, daily: {}, ...read('best', {}) });
+export function loadStats() {
+  const s = read('stats', null);
+  return s?.v === 1 ? { ...emptyStats(), ...s } : fromOldBest(loadBest());
+}
+export const clearStats = () => {
+  write('stats', emptyStats());
+  write('best', { story: null, short: null, daily: loadBest().daily });
+};
+export function recordGame(game) {
+  const out = addGame(loadStats(), game);
+  write('stats', out.stats);
+  return out;
+}
 export function recordResult(mode, date, score, plan) {
   const best = loadBest();
   // The two game lengths are scored differently, so they keep separate records.

@@ -199,3 +199,31 @@ test('every rush request matches a real item', async () => {
   for (const [item, en, th] of REQUESTS) assert.ok(ITEMS.some((x) => x.id === item) && en && th);
   for (const i of ITEMS) assert.equal(REQUESTS.filter((q) => q[0] === i.id).length, 3);
 });
+
+test('personal statistics keep bests, lessons and recent games', async () => {
+  const S = await import('../src/game/stats.js');
+  let st = S.emptyStats();
+  const good = play(1, 1, true, 'short');
+  const weak = play(2, 0.3, true, 'short');
+  let out = S.addGame(st, weak, new Date('2026-12-01T10:00:00Z'));
+  assert.deepEqual(out.news, []);
+  st = out.stats;
+  out = S.addGame(st, good, new Date('2026-12-02T10:00:00Z'));
+  assert.ok(out.news.includes('short'));
+  st = out.stats;
+  assert.equal(st.games, 2);
+  assert.equal(st.bests.short, E.finalScore(good).total);
+  assert.equal(st.recent[0].at, '2026-12-02T10:00:00.000Z');
+  assert.equal(Object.keys(st.lessons).length, 7);
+  out = S.addGame(st, weak);
+  assert.equal(out.stats.bests.short, E.finalScore(good).total);
+  assert.ok(!out.news.includes('short'));
+  for (let i = 0; i < 30; i++) st = S.addGame(st, weak).stats;
+  assert.equal(st.recent.length, S.KEEP);
+  assert.deepEqual(S.fromOldBest({ short: 700, story: 810 }).bests, { short: 700, full: 810 });
+});
+
+test('rush hour keeps its best combo', () => {
+  const s = { ...E.openDoors(E.newGame({ hotel: 'H', player: '', seed: 1 })), phase: 'rush' };
+  assert.equal(E.finishRush(s, { served: 9, money: 300, best: 7 }).nights[0].rush.best, 7);
+});

@@ -107,7 +107,7 @@ export default function Rush({ game, update }) {
       </header>
       {missed.length > 0 && <section><h2 className="heading-6"><Bi>Words you missed</Bi></h2>
         <ul className="missed">{missed.map(([id, en, th]) => { const it = ITEMS.find((x) => x.id === id); return <li key={en}><span>{en}<Th text={th} /></span><b>{it.en}<Th text={it.th} /></b></li>; })}</ul></section>}
-      <footer className="cta"><button type="button" className="btn primary" onClick={() => update(E.finishRush(game, { served: st.served, money: st.money, missed: st.missed.length }))}><Bi>Finish the day</Bi></button></footer>
+      <footer className="cta"><button type="button" className="btn primary" onClick={() => update(E.finishRush(game, { served: st.served, money: st.money, missed: st.missed.length, best: st.best }))}><Bi>Finish the day</Bi></button></footer>
     </div>
   );
   return (

@@ -9,7 +9,10 @@ import { Bi, Stars, Th, baht } from './ui.jsx';
 
 const SKILL = { vocabulary: 'Vocabulary', grammar: 'Grammar', politeness: 'Politeness', listening: 'Listening' };
 
-export default function End({ game, best, onMenu }) {
+const NEWS = { short: 'New best short game', full: 'New best full game', streak: 'Longest streak ever', combo: 'Best rush combo ever' };
+const NEWS_TH = { short: 'สถิติใหม่เกมสั้น', full: 'สถิติใหม่เกมเต็ม', streak: 'สตรีคยาวที่สุด', combo: 'คอมโบสูงสุด' };
+
+export default function End({ game, best, stats, news, onMenu }) {
   const f = E.finalScore(game);
   const skills = E.skillScores(game);
   const [copied, setCopied] = useState('');
@@ -43,6 +46,10 @@ export default function End({ game, best, onMenu }) {
           <h1 className="closing">{E.grade100(f.total)}. {f.total} points.</h1>
           <p>{modeName}. {game.player || 'Guest'}, {game.hotel}.</p>
           <Stars n={game.stars} />
+          {news.length > 0 && <ul className="news">{news.map((k) => {
+            const l = LESSONS.find((x) => x.id === k);
+            return <li key={k} className="tag gold">{l ? `Best ${l.title}: ${stats.lessons[k]}%` : NEWS[k]}<Th text={l ? `สถิติใหม่ ${l.th}` : NEWS_TH[k]} /></li>;
+          })}</ul>}
           <p className="capsule">Played {E.clock(game.elapsed)} minutes. Best streak {game.bestStreak}.<Th text={`ใช้เวลาเล่น ${E.clock(game.elapsed)} นาที สตรีคสูงสุด ${game.bestStreak}`} /></p>
         </section>
         <Dither flip color="#c6f36b" />
@@ -61,7 +68,7 @@ export default function End({ game, best, onMenu }) {
         <ol className="rank">{table.map((r, i) => <li key={`${r.name}${i}`} className={r.me ? 'me' : ''}><span>{i + 1}</span><span>{r.name}</span><b>{r.score}</b></li>)}</ol>
       </section>}
       <p className="caption-1 muted">
-        {game.mode === 'story' && `Your best: ${game.plan === 'short' ? best.short : best.story}. Total profit: ${baht(game.profit)}.`}
+        {game.mode === 'story' && `Your best: ${game.plan === 'short' ? best.short : best.story}. Total profit: ${baht(game.profit)}. Games played: ${stats.games}.`}
         {game.mode === 'daily' && `First result for this date: ${best.daily[game.date]}.`}
       </p>
       <p role="status" className="caption-1">{copied}</p>

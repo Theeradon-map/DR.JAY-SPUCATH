@@ -325,13 +325,13 @@ export function pickGift(s, i) {
 }
 export const takeGift = (s) => (s.step === 'gift' && s.picked !== null ? advance(s) : s);
 
-export function finishRush(s, { served = 0, money = 0, missed = 0, skipped = false } = {}) {
+export function finishRush(s, { served = 0, money = 0, missed = 0, best = 0, skipped = false } = {}) {
   if (s.phase !== 'rush') return s;
   const earned = Math.round(Math.min(RUSH_CAP, Math.max(0, money)));
   const rep = Math.min(3, served * 0.25);
   return closeDay({
     ...s, budget: s.budget + earned, profit: s.profit + earned, rep: clampRep(s.rep + rep),
-    tips: s.tips + earned, rush: { served, missed, earned, skipped },
+    tips: s.tips + earned, rush: { served, missed, earned, best, skipped },
   });
 }
 export function useHint(s) {

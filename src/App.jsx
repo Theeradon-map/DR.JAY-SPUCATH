@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { House, SpeakerHigh, SpeakerSlash } from '@phosphor-icons/react';
 import * as E from './game/engine.js';
-import { loadBest, loadGame, loadPrefs, recordResult, saveGame, savePrefs } from './game/storage.js';
+import { clearStats, loadBest, loadGame, loadPrefs, loadStats, recordGame, recordResult, saveGame, savePrefs } from './game/storage.js';
 import { setSound } from './game/sfx.js';
 import { stopSpeaking } from './game/speech.js';
 import { Bi, Lang, Stars, baht } from './components/ui.jsx';
@@ -22,6 +22,8 @@ export default function App() {
   const [saved, setSaved] = useState(loadGame);
   const [game, setGame] = useState(null);
   const [best, setBest] = useState(loadBest);
+  const [stats, setStats] = useState(loadStats);
+  const [news, setNews] = useState([]);
   useEffect(() => {
     savePrefs(prefs);
     setSound(prefs.sound);
@@ -61,6 +63,9 @@ export default function App() {
     if (next.phase !== game?.phase) window.scrollTo({ top: 0, behavior: 'instant' });
     if (next.phase === 'end') {
       setBest(recordResult(next.mode, next.date, E.finalScore(next).total, next.plan));
+      const rec = recordGame(next);
+      setStats(rec.stats);
+      setNews(rec.news);
       saveGame(null);
       setSaved(null);
     } else {
@@ -95,7 +100,7 @@ export default function App() {
         <header className="bar"><div className={`wrap ${game ? '' : 'wide'}`}>
           <nav aria-label="Main">
             {game ? <button type="button" className="btn-icon" aria-label="Back to menu. Your game is saved." onClick={menu}><House size={20} weight="fill" aria-hidden="true" /></button>
-              : <><a className="brand" href="#top"><Px name="bell" size={32} /><span>Hotel English Manager</span></a><span className="links"><a href="#day">How a day works</a><a href="#lessons">Lessons</a><a href="#questions">Questions</a></span></>}
+              : <><a className="brand" href="#top"><Px name="bell" size={32} /><span>Hotel English Manager</span></a><span className="links"><a href="#day">How a day works</a><a href="#record">Your record</a><a href="#lessons">Lessons</a><a href="#questions">Questions</a></span></>}
             {game && <Stars n={game.stars} />}
             {game && <Clock game={game} seconds={seconds} />}
             <span className="nav-end">
@@ -108,12 +113,12 @@ export default function App() {
             {[['Budget', baht(game.budget)], ['Satisfaction', Math.round(game.rep)], ['Rooms', game.rooms], ['Linen', game.linen], ['Food', game.food], ['Staff', game.staff]].map(([k, v]) => <div key={k}><dt><Bi>{k}</Bi></dt><dd className={k === 'Budget' && game.budget < 0 ? 'warn' : ''}>{v}</dd></div>)}
           </dl>}
         </div></header>
-        {!game && <main id="top"><Home prefs={prefs} setPrefs={setPrefs} saved={saved} best={best} hotel={hotel} onContinue={resume} onStart={start} /></main>}
+        {!game && <main id="top"><Home prefs={prefs} setPrefs={setPrefs} saved={saved} best={best} stats={stats} onClearStats={() => { clearStats(); setStats(loadStats()); setBest(loadBest()); }} hotel={hotel} onContinue={resume} onStart={start} /></main>}
         {game && <div className="wrap">
           {(game.phase === 'morning' || game.phase === 'night') && <div className="stage"><HotelScene game={game} hotel={hotel} /></div>}
           <main>
             {Screen && <Screen game={game} update={update} />}
-            {game.phase === 'end' && <End game={game} best={best} onMenu={menu} />}
+            {game.phase === 'end' && <End game={game} best={best} stats={stats} news={news} onMenu={menu} />}
           </main>
         </div>}
       </div>

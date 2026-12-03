@@ -3,6 +3,7 @@ import { LESSONS } from '../data/lessons.js';
 import { today } from '../game/storage.js';
 import { HotelArt } from './HotelScene.jsx';
 import { Person } from './Person.jsx';
+import Record from './Record.jsx';
 import { At, Box, Cloud, Dither, Px, Steps } from './Px.jsx';
 import { Bi, Modal, Th } from './ui.jsx';
 
@@ -45,7 +46,7 @@ function Panorama({ hotel }) {
   );
 }
 
-export default function Home({ prefs, setPrefs, saved, best, hotel, onContinue, onStart }) {
+export default function Home({ prefs, setPrefs, saved, best, stats, onClearStats, hotel, onContinue, onStart }) {
   const [confirm, setConfirm] = useState(null);
   const date = today();
   const start = (opts) => (saved ? setConfirm(opts) : onStart(opts));
@@ -93,13 +94,15 @@ export default function Home({ prefs, setPrefs, saved, best, hotel, onContinue, 
       </div></section>
       <Dither flip color="#0e4d2a" />
 
-      <section className="band oat" id="lessons"><div className="wrap wide split">
+      <Record stats={stats} onReset={onClearStats} onPlay={() => start({ mode: 'story', plan: 'short' })} />
+
+      <section className="band" id="lessons"><div className="wrap wide split">
         <div><h2 className="chapter">Pick one lesson. <span className="turn">Take your time.</span></h2>
           <p>Practice a single hotel day whenever you like.<Th text="ฝึกทีละบทเมื่อไหร่ก็ได้" /></p></div>
-        <ul className="paper-panel checklist">{LESSONS.map((l, i) => <li key={l.id}><button type="button" onClick={() => start({ mode: 'practice', lesson: i })}><i className="tick"><Px name="check" size={14} /></i><span><b>{l.title}</b><span>{l.goal}<Th text={l.th} /></span></span></button></li>)}</ul>
+        <ul className="paper-panel checklist">{LESSONS.map((l, i) => <li key={l.id}><button type="button" onClick={() => start({ mode: 'practice', lesson: i })}><i className="tick"><Px name="check" size={14} /></i><span><b>{l.title}{stats.lessons[l.id] !== undefined && <span className="tag up">Best {stats.lessons[l.id]}%</span>}</b><span>{l.goal}<Th text={l.th} /></span></span></button></li>)}</ul>
       </div></section>
 
-      <section className="band" id="questions"><div className="wrap wide split faq">
+      <section className="band oat" id="questions"><div className="wrap wide split faq">
         <div><h2 className="chapter">Good questions. <span className="turn">Short answers.</span></h2></div>
         <div className="rows">{FAQ.map(([q, a, th], i) => <details key={q}><summary><small>{String(i + 1).padStart(2, '0')}</small><span>{q}</span><i aria-hidden="true" /></summary><p>{a}<Th text={th} /></p></details>)}</div>
       </div></section>
@@ -115,7 +118,7 @@ export default function Home({ prefs, setPrefs, saved, best, hotel, onContinue, 
       <footer className="foot"><div className="wrap wide">
         <p className="brand"><Px name="bell" size={32} />Hotel English Manager</p>
         <p className="sig">The hotel, guests and businesses are fictional. Progress is saved only in this browser.<Th text="โรงแรม แขก และธุรกิจในเกมเป็นเรื่องสมมติ เกมบันทึกไว้ในเบราว์เซอร์นี้เท่านั้น" /></p>
-        <nav aria-label="Footer"><a href="#setup">Set up</a><a href="#day">How a day works</a><a href="#lessons">Lessons</a><a href="#questions">Questions</a></nav>
+        <nav aria-label="Footer"><a href="#setup">Set up</a><a href="#day">How a day works</a><a href="#record">Your record</a><a href="#lessons">Lessons</a><a href="#questions">Questions</a></nav>
         <div className="parade" aria-hidden="true">{['Kenji Watanabe', 'Sophie Laurent', 'Diego Romero', 'Amira Saleh', 'Tom Bradley', 'Priya Nair', 'Yuna Park'].map((n) => <Person key={n} name={n} mood="happy" />)}</div>
       </div></footer>
 
