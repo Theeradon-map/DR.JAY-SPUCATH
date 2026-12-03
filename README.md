@@ -22,6 +22,8 @@ npm run build
 2. ไปที่ Settings > Pages > Source เลือก **GitHub Actions**
 3. รอ workflow เสร็จ ลิงก์เกมคือ `https://<ชื่อบัญชี>.github.io/<ชื่อ repository>/`
 
+ลิงก์ปัจจุบัน: https://theeradon-map.github.io/DR.JAY-SPUCATH/ (พิมพ์ตัวพิมพ์ใหญ่ตามนี้)
+
 ## แก้เนื้อหา
 
 - `src/data/lessons.js` บทเรียนและสถานการณ์ 35 ข้อ

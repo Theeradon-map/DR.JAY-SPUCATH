@@ -2,6 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "hotel-game", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--port", "5311", "--strictPort"], "port": 5311 },
-    { "name": "hotel-build", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview", "--", "--port", "5312", "--strictPort", "--base", "/hotel-english-manager/"], "port": 5312 }
+    { "name": "hotel-build", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview", "--", "--port", "5312", "--strictPort", "--base", "/DR.JAY-SPUCATH/"], "port": 5312 }
   ]
 }
